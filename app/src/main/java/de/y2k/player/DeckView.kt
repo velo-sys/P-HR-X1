@@ -463,12 +463,7 @@ class DeckView(ctx: Context) : View(ctx), Choreographer.FrameCallback {
             val cw = (LW - 28) / 2; val ch = (bot - top) / ((cats.size + 1) / 2)
             cats.forEachIndexed { i, ct ->
                 val cx = 10 + (i % 2) * (cw + 8); val cy = top + (i / 2) * ch
-                val sel = i == ocur
-                fp.color = if (sel) Col.argb(0x05080A) else 0x22000000; r.set(cx, cy + 2, cx + cw, cy + ch - 2); c.drawRoundRect(r, 6f, 6f, fp)
-                if (sel) { fp.style = Paint.Style.STROKE; fp.strokeWidth = 2f; fp.color = Col.argb(vc); c.drawRoundRect(r, 6f, 6f, fp); fp.style = Paint.Style.FILL }
-                text(c, ct.icon, cx + 12, cy + ch / 2 + 7, 18f, v2, sansB, glow = sel)
-                text(c, ct.name, cx + 38, cy + ch / 2 + 6, 16f, if (sel) vc else 0x15181B, if (sel) mono else sansBI, glow = sel)
-                text(c, "${ct.items.size}", cx + cw - 10, cy + ch / 2 + 5, 11f, if (sel) v2 else 0x5D6875, sansB, glow = false, align = Paint.Align.RIGHT)
+                hwButton(c, ct, cx, cy, cw, ch, i == ocur, dt)
             }
         } else {
             val items = cats[cat].items; val rh = 38f
@@ -495,6 +490,62 @@ class DeckView(ctx: Context) : View(ctx), Choreographer.FrameCallback {
             }
             c.restore()
         }
+    }
+
+    /**
+     * Hi-Fi-Drucktaste wie an einem Receiver der Jahrtausendwende: gewölbte Alu-Kappe mit Fase,
+     * sichtbare Seitenwand und Schlagschatten auf der Front, Beschriftung eingeprägt.
+     * Gewählt: Taste fast ganz eingedrückt (Seitenwand weg, Schatten innen), Fuge leuchtet in der Display-Farbe.
+     */
+    private fun hwButton(c: Canvas, ct: Cat, cx: Float, cy: Float, cw: Float, ch: Float, sel: Boolean, dt: Float) {
+        val press = approach("hw$cx/$cy", if (sel) 1f else 0f, dt, 18f)
+        val l = cx + 3; val rr = cx + cw - 3; val t0 = cy + 4; val bBase = cy + ch - 4   // Fuge
+        val depth = 5f - 3.8f * press                                                     // Höhe der Seitenwand
+        val t = t0 + (5f - depth); val b = bBase - depth                                  // Kappe
+        val rad = 6f
+        // Fuge, bei Auswahl leuchtend
+        if (press > .02f) {
+            fp.style = Paint.Style.STROKE; fp.strokeWidth = 2.5f; fp.color = Col.argb(vc); fp.alpha = (255 * press).toInt()
+            fp.setShadowLayer(10f * press, 0f, 0f, Col.argb(glowC)); r.set(l - 3f, t0 - 3f, rr + 3f, bBase + 3f); c.drawRoundRect(r, rad + 2, rad + 2, fp)
+            fp.clearShadowLayer(); fp.style = Paint.Style.FILL; fp.alpha = 255
+        }
+        fp.color = 0xFF3C424A.toInt(); r.set(l - 1.5f, t0 - 1.5f, rr + 1.5f, bBase + 1.5f); c.drawRoundRect(r, rad + 1, rad + 1, fp)
+        // Schlagschatten der Taste in der Fuge
+        fp.color = 0xFF22262B.toInt(); fp.alpha = (150 * (1 - press)).toInt() + 60
+        r.set(l + 1, t + 2, rr + 1, bBase + 1); c.drawRoundRect(r, rad, rad, fp); fp.alpha = 255
+        // Seitenwand (Dicke der Taste)
+        fp.shader = LinearGradient(0f, b - rad, 0f, b + depth, 0xFF9AA1A8.toInt(), 0xFF5E646B.toInt(), Shader.TileMode.CLAMP)
+        r.set(l, t + rad, rr, b + depth); c.drawRoundRect(r, rad, rad, fp); fp.shader = null
+        // Kappe: gewölbt (Licht oben, Glanzband, dunkler zum unteren Rand); gedrückt flacher und dunkler
+        val k1 = Col.mix(0xFFFFFF, 0xD3D9DF, press); val k2 = Col.mix(0xEEF2F5, 0xC6CDD4, press)
+        val k3 = Col.mix(0xC8CFD6, 0xD2D8DE, press); val k4 = Col.mix(0xA7AEB6, 0xC9D0D7, press)
+        fp.shader = LinearGradient(0f, t, 0f, b, intArrayOf(Col.argb(k1), Col.argb(k2), Col.argb(k3), Col.argb(k4)), floatArrayOf(0f, .18f, .62f, 1f), Shader.TileMode.CLAMP)
+        r.set(l, t, rr, b); c.drawRoundRect(r, rad, rad, fp); fp.shader = null
+        // Fase: helle Kante oben/links, dunkle unten/rechts
+        fp.style = Paint.Style.STROKE; fp.strokeWidth = 1.2f
+        fp.color = if (press > .5f) 0x40000000 else 0xE6FFFFFF.toInt(); r.set(l + .8f, t + .8f, rr - .8f, b - .8f)
+        c.save(); c.clipRect(l, t, rr, t + (b - t) * .4f); c.drawRoundRect(r, rad - .8f, rad - .8f, fp); c.restore()
+        fp.color = if (press > .5f) 0x50FFFFFF else 0x55000000
+        c.save(); c.clipRect(l, t + (b - t) * .72f, rr, b); c.drawRoundRect(r, rad - .8f, rad - .8f, fp); c.restore()
+        fp.style = Paint.Style.FILL
+        // Glanzlicht oben (nur nicht gedrückt)
+        if (press < .9f) {
+            fp.shader = LinearGradient(0f, t + 1, 0f, t + (b - t) * .42f, Col.argb(0xFFFFFF, (150 * (1 - press)).toInt()), 0x00FFFFFF, Shader.TileMode.CLAMP)
+            r.set(l + 4, t + 1.5f, rr - 4, t + (b - t) * .42f); c.drawRoundRect(r, rad - 2, rad - 2, fp); fp.shader = null
+        }
+        // Innenschatten oben, wenn gedrückt
+        if (press > .1f) {
+            fp.shader = LinearGradient(0f, t, 0f, t + 7, Col.argb(0x000000, (90 * press).toInt()), 0, Shader.TileMode.CLAMP)
+            r.set(l, t, rr, t + 7); c.drawRoundRect(r, rad, rad, fp); fp.shader = null
+        }
+        // Beschriftung eingeprägt (helle Kante darunter)
+        val my = (t + b) / 2 + 5.5f
+        val ink = Col.mix(0x1A1E22, Col.scale(vc, .5f), press)
+        text(c, ct.icon, l + 13, my + 1, 15f, 0xFFFFFF, sansB, glow = false, alpha = 150)
+        text(c, ct.icon, l + 13, my, 15f, PRINT_RED, sansB, glow = false)
+        text(c, ct.name.uppercase(), l + 35, my + 1, 15f, 0xFFFFFF, sansBI, glow = false, alpha = 170)
+        text(c, ct.name.uppercase(), l + 35, my, 15f, ink, sansBI, glow = false)
+        text(c, "${ct.items.size}", rr - 12, my - 1, 10f, if (press > .5f) PRINT_RED else 0x5D6875, sansB, glow = false, align = Paint.Align.RIGHT)
     }
 
     private fun approach(key: String, target: Float, dt: Float, speed: Float = 14f): Float {
