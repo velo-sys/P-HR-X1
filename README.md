@@ -1,4 +1,4 @@
-# P-HR-X1
+# P-HR-X1 Classic
 
 <div align="center">
 
@@ -7,12 +7,15 @@
 [![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757?style=for-the-badge)](https://claude.com/claude-code)
 
 **This entire app was written by [Claude Code](https://claude.com/claude-code)** — the Kotlin, the canvas
-interface, the FFT analyzer, all 24 pixel visualizers and the interactive preview page — round by round,
+interface, the FFT analyzer, the pixel visualizers and the interactive preview page — round by round,
 from HTML design proposals to the signed APK.
 
 </div>
 
 ---
+
+**Classic** is the free, open-source edition: 12 visualizers and fixed color schemes. The full version **P-HR-X1**
+(24 visualizers, free colors, on-screen buttons for phones) is coming to Google Play – waitlist: https://osolut.de/apps/p-hr-x1
 
 A music player in 2000s hi-fi style for Android gamepad handhelds – **fully offline**, no account, no
 server, no `INTERNET` permission in the manifest. Every folder with music becomes a playlist, and the
@@ -35,29 +38,24 @@ whole app is controlled with the D-pad and face buttons.
 | Full-screen visualizer (SELECT) | Boot animation |
 |---|---|
 | ![Night Drive](docs/screenshots/night-drive.png) | ![Boot](docs/screenshots/boot.png) |
-| Night Drive, one of 24 visualizers | VFD test on start (also: Pixel rain, Hyperspace) |
+| Night Drive (full version) | VFD test on start (also: Pixel rain, Hyperspace) |
 
 All screenshots: color scheme Lavender / Red, brightness 100 %.
 
 ## Features
 
-**24 visualizers**, driven by the real audio signal, small and full screen in sync:
+**12 visualizers**, driven by the real audio signal, small and full screen in sync:
 
 | Group | Visualizers |
 |---|---|
 | Classic | Bars · Mirror · Dot Matrix · Oscilloscope · Waterfall · VU Needles · LED Meter |
-| Retro | Pixel Flames · Warp · Synth-Skyline · Night Drive · Lissajous |
-| Abstract | Dolphins · Plasma · Tunnel · Galaxy · Lava Lamp · Orbit · Cells · Kaleidoscope · DNA Helix · Pixel Rain · Polyhedron · Jellyfish |
+| Retro | Pixel Flames · Warp · Lissajous |
+| Abstract | Plasma · Tunnel |
 
 They read the PCM stream straight from the player (no microphone permission), react to the beat and get
 more intense with the volume, at full power from 50 %. Every pixel sits on the dot raster of the VFD display.
-When the music stops they settle into a calm idle motion. Some of them in detail:
-
-- **Dolphins**: each dolphin follows its own frequency band, which also sets its depth (bass in front and big,
-  highs far back and small); a dolphin jumps when its band kicks in and swims on afterwards, more energy brings more dolphins
-- **Orbit**: more moons with more energy, each on its own band; the ring is a round spectrum, a shock wave runs on every beat
-- **Polyhedron**: cube, octahedron and tetrahedron nested in each other, pulsing on bass, mids and highs; the inner ones shrink in silence
-- **Night Drive**: the road speed follows the music, the double curb pulses between the two colors
+When the music stops they settle into a calm idle motion. Dolphins, Jellyfish, Night Drive, Orbit, Polyhedron and
+seven more are part of the full version.
 
 **On top of that:**
 
@@ -65,8 +63,8 @@ When the music stops they settle into a calm idle motion. Some of them in detail
 - **Bash-style folder list** (B): `ls` with track count and folder name, `cd "…"` to play
 - **VFD display** with format, bit depth, sample rate or bitrate and pixel status icons for play, pause,
   seek, shuffle, repeat and sleep
-- **Two-color schemes**: a main and a second color in lighter and darker shades, 25 colors, rainbow mode,
-  presets such as Lavender / Red, optional swap on the beat
+- **Fixed two-color schemes** such as Lavender / Red, Cyan / Pink or Amber / Orange (free colors, rainbow mode
+  and swap on the beat are part of the full version)
 - **Setup window** with its own display and live previews; on/off options are knobs, everything else rollers
 - **Formats**: MP3, FLAC, WAV, M4A/AAC, OGG and Opus; all audio files are always found
 - English and German, touch control, background playback with notification and headset buttons,

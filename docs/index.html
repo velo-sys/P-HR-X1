@@ -218,7 +218,8 @@ const COLORS = [
 ].map(([de, en, c, g]) => ({de, en, c: Col.parse(c), glow: Col.parse(g), get name() { return L(this.de, this.en); }}));
 const RAINBOW = COLORS.length - 1;
 const cidx = de => COLORS.findIndex(c => c.de === de);
-const SCHEMES = [["Eigenes", "Custom"], ["Lavendel / Rot", "Lavender / Red", "Lavendel knallig", "Knallrot"],
+// Classic: nur feste Farbschemata
+const SCHEMES = [["Lavendel / Rot", "Lavender / Red", "Lavendel knallig", "Knallrot"],
   ["Rot / Lavendel", "Red / Lavender", "Knallrot", "Lavendel knallig"], ["Violett / Cyan", "Violet / Cyan", "Violett", "Cyan"],
   ["Cyan / Pink", "Cyan / Pink", "Cyan", "Pink"], ["Eisblau / Saphir", "Ice / Sapphire", "Eisblau", "Saphir"],
   ["Bernstein / Orange", "Amber / Orange", "Bernstein", "Orange"], ["Mint / Lavendel", "Mint / Lavender", "Mint", "Lavendel"],
@@ -234,11 +235,11 @@ function Item(k, de, en, t, x = {}) {
 function Cat(de, en, icon, items) { return {icon, items, get name() { return L(de, en); }}; }
 
 /* ---------- Viz names ---------- */
-const VIZ_NAMES = ["Balken", "Spiegel", "Punktmatrix", "Oszilloskop", "Wasserfall", "VU-Nadeln", "LED-Pegel", "Pixel-Flammen", "Warp", "Synth-Skyline",
-  "Lissajous", "Delfine", "Plasma", "Tunnel", "Galaxie", "Lava-Lampe", "Orbit", "Zellen", "Kaleidoskop", "DNA-Helix", "Pixel-Regen", "Polyeder", "Quallen", "Nachtfahrt"];
+// Classic: 12 Visualizer – die übrigen 12 gibt es in der Vollversion P-HR-X1 auf Google Play
+const VIZ_NAMES = ["Balken", "Spiegel", "Punktmatrix", "Oszilloskop", "Wasserfall", "VU-Nadeln", "LED-Pegel", "Pixel-Flammen", "Warp",
+  "Lissajous", "Plasma", "Tunnel"];
 const VIZ_EN = {"Balken": "Bars", "Spiegel": "Mirror", "Punktmatrix": "Dot Matrix", "Oszilloskop": "Oscilloscope", "Wasserfall": "Waterfall", "VU-Nadeln": "VU Needles",
-  "LED-Pegel": "LED Meter", "Pixel-Flammen": "Pixel Flames", "Delfine": "Dolphins", "Galaxie": "Galaxy", "Lava-Lampe": "Lava Lamp", "Zellen": "Cells",
-  "Kaleidoskop": "Kaleidoscope", "DNA-Helix": "DNA Helix", "Pixel-Regen": "Pixel Rain", "Polyeder": "Polyhedron", "Quallen": "Jellyfish", "Nachtfahrt": "Night Drive"};
+  "LED-Pegel": "LED Meter", "Pixel-Flammen": "Pixel Flames"};
 const Viz = {
   label(i) { const n = VIZ_NAMES[Math.min(VIZ_NAMES.length - 1, Math.max(0, i))]; return L(n, VIZ_EN[n] || n); },
   labels() { return VIZ_NAMES.map((_, i) => Viz.label(i)); },
@@ -269,9 +270,6 @@ const CATS = [
     Item("vizshow", "Vollbild zeigen", "Show full screen", ACT, {subDe: "Taste SELECT", subEn: "button SELECT", action: "viz"})]),
   Cat("Farben", "Colors", "◐", [
     Item("scheme", "Farbschema", "Color scheme", ROLL, {subDe: "Haupt / Zweit", subEn: "main / second", dyn: () => SCHEMES.map(s => L(s[0], s[1]))}),
-    Item("color", "Hauptfarbe", "Main color", ROLL, {dyn: () => COLORS.map(c => c.name), colored: true}),
-    Item("col2", "Zweitfarbe", "Second color", ROLL, {dyn: () => COLORS.slice(0, -1).map(c => c.name).concat([L("Einfarbig", "Single color")]), colored: true}),
-    Item("col2m", "Zweifarbig-Stil", "Two-tone style", ROLL, {valDe: ["Verlauf", "Im Beat tauschen"], valEn: ["Gradient", "Swap on beat"]}),
     Item("peak", "Spitzenfarbe", "Peak color", ROLL, {valDe: ["Zweitfarbe", "Zweitfarbe hell", "Hauptfarbe hell"], valEn: ["Second", "Second light", "Main light"]})]),
   Cat("Anzeige", "Display", "▣", [
     Item("bright", "Helligkeit", "Brightness", ROLL, {valDe: ["100 %", "75 %", "50 %", "25 %"]}),
@@ -301,9 +299,9 @@ const CATS = [
 ];
 
 const OPT_KEY = "p-hr-x1-preview-opts";
-const DEFAULTS = {src: 0, sub: 1, sort: 0, hidden: 0, shuf: 0, rep: 0, end: 0, gap: 1, xf: 0, resume: 0, unplug: 1, sleep: 0, scheme: 1,
+const DEFAULTS = {src: 0, sub: 1, sort: 0, hidden: 0, shuf: 0, rep: 0, end: 0, gap: 1, xf: 0, resume: 0, unplug: 1, sleep: 0, scheme: 0,
   color: cidx("Lavendel knallig"), col2: cidx("Knallrot"), col2m: 0, peak: 1, bright: 0, glow: 1, scanl: 1, fmt: 1, mtext: 0, off: 0, mstyle: 0,
-  mspeed: 1, drum: 0, trans: 0, flick: 0, boot: 0, viz: VIZ_NAMES.indexOf("Delfine"), vizsm: 1, vizvol: 1, vizinfo: 1, vosd: 1, swapab: 0, touch: 1, lang: 0};
+  mspeed: 1, drum: 0, trans: 0, flick: 0, boot: 0, viz: VIZ_NAMES.indexOf("Plasma"), vizsm: 1, vizvol: 1, vizinfo: 1, vosd: 1, swapab: 0, touch: 1, lang: 0};
 const Opts = (() => {
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(OPT_KEY) || "{}"); } catch (e) {}
   const v = Object.assign({}, DEFAULTS, saved.v || {}); let added = new Set(saved.added || []);
@@ -313,9 +311,10 @@ const Opts = (() => {
     if (k === "toggleAdded") return key => { const on = !added.delete(key); if (on) added.add(key); save(); return on; };
     if (k === "reset") return () => { for (const d in DEFAULTS) if (d !== "lang") t[d] = DEFAULTS[d]; save(); };
     if (k === "hook") return key => {
-      if (key === "scheme" && t.scheme > 0) { const s = SCHEMES[t.scheme]; t.color = cidx(s[2]); t.col2 = cidx(s[3]); }
-      if (key === "color" || key === "col2") t.scheme = 0; save(); };
+      if (key === "scheme") { t.scheme = Math.min(SCHEMES.length - 1, Math.max(0, t.scheme)); const s = SCHEMES[t.scheme]; t.color = cidx(s[2]); t.col2 = cidx(s[3]); t.col2m = 0; }
+      save(); };
     return t[k] ?? 0; }});
+  p.hook("scheme");   // Classic: Farben immer aus dem festen Schema (auch bei alten Einstellungen)
   return p;
 })();
 o = Opts;
@@ -620,55 +619,8 @@ function ridge(p, a, c, hz, maxH, sunR = 0) {
     const behindSun = sunR > 0 && Math.abs(x - cx) <= sunR + 1;
     if (x > 0 && !behindSun) p.line(x - 1, py, x, y, c.vc, 1); py = y; }
 }
-class Skyline extends Vis {
-  constructor() { super(); this.o = 0; }
-  draw(p, a, c) { const W = p.w, H = p.h; p.clear(c.bg); this.t += c.mv(.05);
-    const bass = band(a, .02); this.o += c.mv(.03) + bass * .14; const cx = W / 2, t = this.t;
-    if (c.small) { const hz = 9; sun(p, c, cx, hz, 7, t); ridge(p, a, c, hz, 6, 7);
-      for (let i = 0; i < 4; i++) { const z = (i + frac(this.o)) / 4, y = hz + 1 + Math.round((H - hz - 1) * z * z); for (let x = 0; x < W; x++) p.set(x, y, c.v2, .3 + .6 * z); }
-      for (let j = -12; j <= 12; j++) p.line(cx + j * 3, hz + 1, cx + j * 14, H - 1, c.v2, .35);
-      return; }
-    const hz = Math.round(H * .55); sun(p, c, cx, hz, 22, t); ridge(p, a, c, hz, 30, 22);
-    for (let i = 0; i < 12; i++) { const z = (i + frac(this.o)) / 12, y = hz + Math.round((H - hz) * z * z); for (let x = 0; x < W; x++) p.set(x, y, c.v2, .25 + .6 * z); }
-    for (let j = -10; j <= 10; j++) p.line(cx + j * 2, hz, cx + j * 18, H - 1, c.v2, .45); }
-}
 const CAR = ["...........################...........", "..........#wwwwwwwwwwwwwwww#..........", ".........#wwwwwwwwwwwwwwwwww#.........", "........#wwwwwwwwwwwwwwwwwwww#........", ".......########################.......", "....##############################....", "..##################################..", ".####################################.", "#LLLLLLLLL##################LLLLLLLLL#", "#LLLLLLLLL##################LLLLLLLLL#", "#############PPPPPPPPPPPP#############", "######################################", ".####################################.", "..TTTTTT......................TTTTTT..", "..TTTTTT......................TTTTTT.."];
 const CAR_S = ["...######...", "..#wwwwww#..", ".##########.", "#LL######LL#", ".TT......TT."];
-class NightDrive extends Vis {
-  constructor() { super(); this.stars = null; this.shoot = []; this.off = 0; this.spd = .03; this.curb = 0; }
-  draw(p, a, c) { const W = p.w, H = p.h, sm = c.small; p.clear(c.bg); this.t += c.mv(.05); const t = this.t;
-    const cx = W / 2, hz = sm ? 6 : Math.round(H * .46);
-    const energy = (band(a, .05) + band(a, .2) + band(a, .45) + band(a, .7)) / 4;
-    this.spd += ((c.mv(.012) + energy * .24) - this.spd) * .12; this.off += this.spd; const off = this.off;
-    const st = this.stars || (this.stars = Array.from({length: sm ? 18 : 45}, () => [rnd() * W, rnd() * (hz - 2), rnd() * 6]));
-    st.forEach(([x, y, ph]) => p.set(x, y, c.vc, .25 + .25 * c.act * Math.sin(t * 2 + ph)));
-    const beat = this.beatEdge(a);
-    if (rnd() < .012 * c.act || (beat && rnd() < .3)) this.shoot.push({x: W * (.3 + rnd() * .7), y: rnd() * hz * .5, vx: -(1.4 + rnd() * 2) * (sm ? 1.6 : 1), vy: (.5 + rnd() * .6) * (sm ? .3 : 1), l: 1});
-    this.shoot = this.shoot.filter(s => { s.l -= .035; s.x += s.vx; s.y += s.vy; return !(s.l <= 0 || s.x < -10 || s.y > hz); });
-    this.shoot.forEach(s => { p.line(s.x, s.y, s.x - s.vx * 3, s.y - s.vy * 3, c.lv2, s.l * .5); p.set(s.x, s.y, c.lvc, s.l); });
-    sun(p, c, cx, hz, sm ? 5 : 20, t); ridge(p, a, c, hz, sm ? 3 : 12, sm ? 5 : 20);
-    const rows = sm ? 3 : 10;
-    for (let i = 0; i < rows; i++) { const z = (i + frac(off * 3)) / rows, y = hz + 1 + Math.round((H - hz - 1) * z * z); for (let x = 0; x < W; x++) p.set(x, y, c.v2, .18 + .45 * z); }
-    // curb: double line, color pulses between main and second color (driven by the kick)
-    this.curb += c.mv(.12) + a.kick * .35;
-    const curbC = Col.mix(c.vc, c.v2, .5 + .5 * Math.sin(this.curb)), curbL = .65 + .35 * a.kick;
-    for (let y = hz + 1; y < H; y++) {
-      const tt = (y - hz) / (H - hz), hw = 1.5 + tt * W * (sm ? .16 : .42);
-      for (let x = Math.trunc(cx - hw); x <= Math.trunc(cx + hw); x++) p.set(x, y, Col.mix(c.bg, c.vc, .05));
-      const gap = 1 + tt * (sm ? 1 : 3), al = curbL * (.45 + .55 * tt);
-      p.set(cx - hw, y, curbC, al); p.set(cx + hw, y, curbC, al); p.set(cx - hw - gap, y, curbC, al); p.set(cx + hw + gap, y, curbC, al);
-      const zz = 1 / (tt + .02);
-      if ((Math.trunc(zz * .9 + off * 6) & 1) === 0) { p.set(cx, y, c.lvc, .4 + .6 * tt); if (!sm && tt > .4) p.set(cx + 1, y, c.lvc, .4 + .6 * tt); }
-    }
-    const spr = sm ? CAR_S : CAR, bounce = Math.round(a.kick * (sm ? 1 : 2));
-    const sx = Math.round(cx - spr[0].length / 2 + Math.sin(t * .7) * (sm ? 1 : 3) * band(a, .4)), sy = H - spr.length - (sm ? 0 : 3) - bounce;
-    spr.forEach((row, r) => [...row].forEach((ch, k) => {
-      if (ch === "#") p.set(sx + k, sy + r, Col.mix(c.vc, c.bg, .35)); else if (ch === "w") p.set(sx + k, sy + r, Col.mix(c.bg, c.vc, .2));
-      else if (ch === "L") p.set(sx + k, sy + r, c.lv2, .7 + .3 * a.kick); else if (ch === "P") p.set(sx + k, sy + r, c.v2, .5);
-      else if (ch === "T") p.set(sx + k, sy + r, Col.mix(c.bg, c.vc, .12)); }));
-    if (!sm) for (let k = 0; k < 6; k++) { p.set(sx + 2 + k, sy + spr.length + 1, c.v2, .25 * (1 - k / 6)); p.set(sx + spr[0].length - 3 - k, sy + spr.length + 1, c.v2, .25 * (1 - k / 6)); }
-  }
-}
 class Lissajous extends Vis {
   constructor() { super(); this.ph = 0; }
   draw(p, a, c) { if (!this.inited) { p.clear(c.bg); this.inited = true; }
@@ -713,71 +665,6 @@ function dolphin(p, x0, yc, L, ang, flap, c, wy, al = 1) {
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const Y = gy + a; p.set(gx + b, Y, col, al * (Y > wy ? .32 : 1)); }
   }
 }
-class Dolphins extends Vis {
-  constructor() { super(); this.ds = null; this.sp = []; this.bb = []; this.stars = null; }
-  draw(p, a, c) { const W = p.w, H = p.h; p.clear(c.bg); const small = c.small;
-    const hz = small ? H - 6 : Math.round(H * .45);
-    const bass = band(a, .03), mid = band(a, .35), hi = band(a, .85);
-    this.t += c.mv(.05); const t = this.t;
-    if (!small) {
-      const st = this.stars || (this.stars = Array.from({length: 30}, () => [rnd() * W, rnd() * hz * .85]));
-      st.forEach(([x, y], i) => p.set(x, y, i % 2 === 1 ? c.vc : c.v2, .2 + hi * (.3 + .3 * Math.sin(t * 6 + i))));
-      const sx = W * .72, r = 22;
-      for (let y = hz - r; y <= hz; y++) for (let x = Math.trunc(sx - r); x <= Math.trunc(sx + r); x++) {
-        if (Math.hypot(x - sx, y - hz) > r || ((hz - y) % 5 === 0 && y > hz - 15)) continue;
-        p.set(x, y, Col.mix(c.v2, c.vc, (hz - y) / r), .9); }
-    }
-    // water: swell follows the mids, glitter the highs
-    const wav = (small ? .3 : .6) + mid * (small ? 1 : 2.2);
-    for (let wy = hz; wy < H; wy += small ? 2 : 3) for (let x = 0; x < W; x++) { const yy = wy + Math.round(Math.sin(x * .2 + t * 2 + wy) * wav);
-      p.set(x, yy, c.g((wy - hz) / (H - hz + 1)), small ? .5 : .22 + .4 * (wy - hz) / (H - hz)); }
-    const ng = Math.trunc(hi * c.act * (small ? 4 : 16));
-    for (let k = 0; k < ng; k++) { const gx = rnd() * W, gy = hz + Math.trunc(rnd() * (small ? 2 : 9)) * (small ? 2 : 3);
-      p.set(gx, gy + Math.sin(gx * .2 + t * 2 + gy) * wav, c.lvc, .6 + .4 * rnd()); }
-    // pod: each dolphin has its band; bass swims in front and big, highs far back and small
-    const n = small ? 4 : 6;
-    const dl = this.ds || (this.ds = Array.from({length: n}, (_, i) => ({f: i / (n - 1) * .85, z: small ? 0 : i / (n - 1), sp: .85 + rnd() * .3,
-      x: -999, ph: -1, h: 0, splashed: false, avg: 0, cool: 0, parked: true, fp: rnd() * 6})));
-    const want = 1 + c.act * (n - 1) * 1.15;
-    if (!this.inited) { this.inited = true; dl.forEach((d, i) => { if (i < want) { d.parked = false; d.x = rnd() * (W - 20); } }); }   // already in the picture when switching
-    const beat = this.beatEdge(a);
-    let beatUsed = false;
-    for (let i = dl.length - 1; i >= 0; i--) {   // far ones first
-      const d = dl[i], active = i < want;
-      const sc = small ? .5 : .55 + (1 - d.z) * 1.1, L = 30 * sc, h = L * .22;
-      const lane = small ? hz + 1 : hz + 4 + Math.pow(1 - d.z, 1.2) * (H - 18 - hz);
-      if (d.parked) { if (!active) continue; d.parked = false; d.x = -L - rnd() * 30; }   // swims in from the left
-      d.x += c.mv(small ? 1.1 : .8) * d.sp * (.6 + sc * .4);
-      if (d.x > W + 2) { if (active) d.x = -L - rnd() * 20; else { d.parked = true; continue; } }   // extra ones swim out of the picture
-      // jump when its own band kicks in (the bass dolphin also on the beat)
-      const v = band(a, d.f); d.avg = d.avg * .9 + v * .1; if (d.cool > 0) d.cool--;
-      const canJump = active && d.ph < 0 && d.cool === 0 && d.x > 2 && d.x < W - L - 2;
-      const onset = v > d.avg * 1.3 + .05 && v > .28 && rnd() < .5;
-      const beatJump = beat && !beatUsed && i === dl.findIndex(o => o.ph < 0 && !o.parked);
-      if (canJump && (onset || beatJump)) { if (beatJump) beatUsed = true;
-        d.ph = 0; d.splashed = false; d.cool = 25; d.h = small ? 3 + v * 6 : (6 + v * 30) * (.55 + .45 * sc); }
-      d.fp += c.mv(.35) * (1.4 - sc * .3);   // tail stroke
-      let yc = lane - h * .1 + Math.sin(t * 2 + i * 1.7) * .8 * sc, ang = 0, flap = Math.sin(d.fp) * (.5 + .5 * c.act);
-      if (d.ph >= 0) {
-        d.ph += .028 * (.6 + c.act * .6) * (1.3 - sc * .2);
-        if (d.ph < 1) { yc = lane - h * .1 - Math.sin(d.ph * PI) * d.h; ang = -Math.cos(d.ph * PI) * .55; flap *= .3; }
-        else {
-          const q = Math.min(1, Math.max(0, (d.ph - 1) / .7));
-          yc = lane - h * .1 + Math.sin(q * PI) * h * 1.6; ang = Math.cos(q * PI) * .35 * (1 - q);
-          if (!d.splashed) { d.splashed = true; const m = Math.trunc((5 + v * 10 + a.kick * 6) * (.5 + sc * .5));
-            for (let k = 0; k < m; k++) this.sp.push({x: d.x + L * .6, y: lane, vx: (rnd() - .5) * (1 + bass) * (.6 + sc * .5), vy: -rnd() * (1.4 + bass * 2) * (.6 + sc * .5), l: 1}); }
-          if (!small && rnd() < .3) this.bb.push({x: d.x + rnd() * L, y: lane + rnd() * h, vx: 0, vy: 0, l: 1});
-          if (q >= 1) d.ph = -1;   // surfaces again and swims on
-        }
-      }
-      dolphin(p, d.x, yc, L, ang, flap, c, lane, small ? 1 : .75 + .25 * (1 - d.z));
-    }
-    this.bb = this.bb.filter(b => { b.l -= .03; b.y -= .5; return !(b.l <= 0 || b.y <= hz); });
-    this.bb.forEach(b => p.set(b.x + Math.sin(b.y * .6), b.y, c.lv2, b.l * .7));
-    this.sp = this.sp.filter(s => { s.l -= .05; return s.l > 0; });
-    this.sp.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += .18; p.set(s.x, s.y, c.lv2, s.l); });
-  }
-}
 class Plasma extends Vis {
   draw(p, a, c) { const bass = band(a, .03); this.t += c.mv(.04) + bass * .16; const t = this.t;
     const cx = p.w / 2, cy = p.h / 2, e = .35 + .65 * Math.min(1, bass * 1.3), fy = c.small ? 3 : 1;
@@ -794,213 +681,8 @@ class Tunnel extends Vis {
       const an = Math.atan2(dy, dx) / TAU * 12 + t * .15, fog = Math.min(1, r / (c.small ? 45 : 35));
       if (((Math.floor(u * 2) + Math.floor(an)) & 1) === 1) p.set(x, y, c.g(frac(u)), fog); else p.set(x, y, c.vc, .05 * fog); } }
 }
-class Galaxy extends Vis {
-  constructor() { super(); this.stars = Array.from({length: 280}, (_, i) => { const r = Math.pow(rnd(), .6) * 50; return {r, a: (i % 2) * PI + r * .18 + rnd() * .5}; }); this.rot = 0; }
-  draw(p, a, c) { if (!this.inited) { p.clear(c.bg); this.inited = true; }
-    p.fade(.4, c.bg); this.rot += c.mv(.02) + band(a, .4) * .03;
-    const cx = p.w / 2, cy = p.h / 2, kx = c.small ? 1.3 : 1.35, ky = c.small ? .12 : .7;
-    this.stars.forEach(s => { const ang = s.a + this.rot * (1.5 / (1 + s.r * .05)); p.set(cx + Math.cos(ang) * s.r * kx, cy + Math.sin(ang) * s.r * ky, c.g(s.r / 50), .55 + .6 * band(a, s.r / 50)); });
-    const core = 1 + band(a, .02) * (c.small ? 2 : 5);
-    for (let an = 0; an < TAU; an += .3) for (let r = 0; r <= core; r += .7) p.set(cx + Math.cos(an) * r * kx, cy + Math.sin(an) * r * (c.small ? .5 : ky), c.pk); }
-}
-class Lava extends Vis {
-  draw(p, a, c) { p.clear(c.bg); this.t += c.mv(.03); const t = this.t;
-    const cx = p.w / 2, cy = p.h / 2, sm = c.small;
-    const balls = Array.from({length: 5}, (_, i) => [cx + Math.sin(t * (.5 + i * .13) + i) * p.w * .36, cy + Math.cos(t * (.4 + i * .17) + i * 2) * p.h * .34, (sm ? 3 : 8) + band(a, i / 4) * (sm ? 4 : 12)]);
-    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
-      let f = 0;
-      for (const b of balls) { const dx = x - b[0], dy = (y - b[1]) * (sm ? 2.5 : 1); f += b[2] * b[2] / (dx * dx + dy * dy + 1); }
-      if (f < .8) continue;
-      const fd = f + dith(x, y) * .4;
-      p.set(x, y, c.g(fd > 2.2 ? 1 : fd > 1.4 ? .55 : .15), f < 1 ? .5 : 1); } }
-}
-class Orbit extends Vis {
-  constructor() { super(); this.st = null; this.waves = []; this.sparks = []; this.moonA = Array.from({length: 6}, (_, i) => i * 1.7); this.moonV = new Float32Array(6); this.spin = 0; }
-  draw(p, a, c) { const W = p.w, H = p.h; p.clear(c.bg); const sm = c.small;
-    const bass = band(a, .03), mid = band(a, .4), hi = band(a, .85);
-    this.t += c.mv(.02) + mid * .03 * c.act; this.spin += c.mv(.03) + mid * .06 * c.act; const t = this.t, spin = this.spin;
-    // stars twinkle with the highs
-    (this.st || (this.st = Array.from({length: sm ? 14 : 50}, () => ({x: rnd() * W, y: rnd() * H, ph: rnd() * 6})))).forEach(s =>
-      p.set(s.x, s.y, c.vc, .14 + hi * (.35 + .3 * Math.sin(t * 9 + s.ph))));
-    const cx = W / 2, cy = H / 2, R = sm ? 6 : 16;
-    const rx = (sm ? 16 : 30) + bass * (sm ? 3 : 5), ry = sm ? 2 : 7, k = ry / rx;
-    // shock wave in the ring plane on every beat
-    if (this.beatEdge(a) && this.waves.length < 4) this.waves.push({r: rx, l: .5 + a.kick * .5});
-    this.waves = this.waves.filter(w => { w.r += sm ? 2.4 : 1.7; w.l -= .04; return w.l > 0; });
-    this.waves.forEach(w => { for (let an = 0; an < TAU; an += sm ? .03 : .02) p.set(cx + Math.cos(an) * w.r, cy + Math.sin(an) * w.r * k * (sm ? 1.4 : 1), c.v2, w.l * .7); });
-    // moons: more energy, more moons; each one follows its own band
-    const nM = sm ? 4 : 6, want = 1 + c.act * (nM - 1) * 1.15;
-    const moons = front => {
-      for (let i = 0; i < nM; i++) {
-        if (this.moonV[i] < .04) continue;
-        const v = band(a, i / (nM - 1)), an = this.moonA[i];
-        if ((Math.sin(an) > 0) !== front) continue;
-        const fx = sm ? 1.35 + i * .55 : 1.25 + i * .19, fy = sm ? 1.6 + i * .4 : 1.7 + i * .45;
-        const x = cx + Math.cos(an) * rx * fx, y = cy + Math.sin(an) * ry * fy;
-        if (!front && Math.hypot(x - cx, y - cy) < R + 1) continue;
-        const col = i % 2 === 1 ? c.v2 : c.pk, al = this.moonV[i] * (front ? 1 : .55);
-        if (!sm && c.act > .35) for (let j = 1; j <= 4; j++) { const ta = an - j * .07 * (i % 2 === 1 ? -1 : 1);
-          p.set(cx + Math.cos(ta) * rx * fx, cy + Math.sin(ta) * ry * fy, col, al * (.45 - j * .1) * c.act); }
-        const mr = sm ? 0 : Math.trunc(v * 2.6);
-        for (let dy = -mr; dy <= mr + 1; dy++) for (let dx = -mr; dx <= mr + 1; dx++) if (Math.hypot(dx - .5, dy - .5) <= mr + .8) p.set(x + dx, y + dy, col, al);
-      } };
-    for (let i = 0; i < nM; i++) {
-      this.moonV[i] += ((i < want ? 1 : 0) - this.moonV[i]) * .07;
-      this.moonA[i] += (c.mv(.05) * (1.3 - i * .12) + band(a, i / (nM - 1)) * .06 * c.act) * (i % 2 === 1 ? -1 : 1);
-    }
-    // ring as a round spectrum, texture spins along
-    const ring = front => { for (let an = 0; an < TAU; an += .02) { const s = Math.sin(an);
-      if ((s > 0) === front) { const v = band(a, (1 - Math.cos(an)) / 2);
-        for (let j = 0; j < (sm ? 1 : 3); j++) { const rr = rx - j * 2 + v * (sm ? 3 : 9) * (1 - j * .3), tex = .7 + .3 * Math.sin(an * 9 - spin * 5 + j);
-          p.set(cx + Math.cos(an) * rr, cy + s * (ry - j * .6) * (rr / rx), c.g(j / 3 + v * .3), (front ? 1 : .5) * tex); } } } };
-    moons(false); ring(false);
-    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { if (Math.hypot(x, y) > R) continue;
-      const light = Math.max(.15, (-x * .5 - y * .6) / R + .7), bnd = .5 + .5 * Math.sin(y * .9 + t * 3);
-      p.set(cx + x, cy + y, Col.mix(c.v2, c.vc, bnd), light); }
-    ring(true); moons(true);
-    // sparks from the ring on the highs
-    if (!sm && rnd() < hi * c.act * 1.2) { const n = 1 + Math.trunc(hi * 3);
-      for (let q = 0; q < n; q++) { const an = rnd() * TAU, sp = .6 + rnd() * 1.2;
-        this.sparks.push({x: cx + Math.cos(an) * rx, y: cy + Math.sin(an) * ry, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .5, l: 1}); } }
-    this.sparks = this.sparks.filter(s => { s.x += s.vx; s.y += s.vy; s.l -= .05; return s.l > 0; });
-    this.sparks.forEach(s => p.set(s.x, s.y, c.lv2, s.l)); }
-}
-class Cells extends Vis {
-  constructor() { super(); this.g = new Int8Array(0); this.f = 0; this.seeded = false; }
-  draw(p, a, c) { const cs = 2, gw = Math.trunc(p.w / cs), gh = Math.max(1, Math.trunc(p.h / cs));
-    if (this.g.length !== gw * gh) { this.g = new Int8Array(gw * gh); this.seeded = false; }
-    let g = this.g;
-    if (this.beatEdge(a) || !this.seeded) { this.seeded = true;
-      for (let n = 0; n < (c.small ? 14 : 60); n++) { const x = Math.trunc(rnd() * gw); if (rnd() > band(a, x / gw) + .2) continue;
-        const y = Math.trunc(rnd() * gh); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (rnd() < .5) g[((y + dy + gh) % gh) * gw + (x + dx + gw) % gw] = 1; } }
-    this.f += Math.min(1, VIZ_IDLE + c.act * 1.3) / 3;   // slower without music
-    if (this.f >= 1) { this.f -= 1; const n = new Int8Array(gw * gh);
-      for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let k = 0;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx !== 0 || dy !== 0) && g[((y + dy + gh) % gh) * gw + (x + dx + gw) % gw] > 0) k++;
-        const ag = g[y * gw + x];
-        n[y * gw + x] = ag > 0 ? ((k === 2 || k === 3) ? Math.min(120, ag + 1) : 0) : (k === 3 ? 1 : 0); }
-      this.g = g = n; }
-    p.fade(.5, c.bg);
-    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const ag = g[y * gw + x]; if (ag <= 0) continue;
-      const col = ag < 3 ? c.v2 : c.g(Math.min(1, ag / 12));
-      for (let i = 0; i < cs; i++) for (let j = 0; j < cs; j++) if (c.small || !(i > 0 && j > 0)) p.set(x * cs + j, y * cs + i, col); } }
-}
-class Kaleido extends Vis {
-  draw(p, a, c) { const W = p.w, H = p.h; p.clear(c.bg); this.t += c.mv(.04) + band(a, .03) * .08; const t = this.t;
-    const hw = Math.ceil(W / 2), hh = c.small ? H : Math.ceil(H / 2);
-    for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) {
-      const d1 = x / hw, d2 = y / hh, v = band(a, (d1 * d1 + d2 * d2) / 2);
-      const pat = Math.sin(x * .35 + t) * Math.cos(y * (c.small ? .9 : .3) - t * 1.2) + Math.sin(x * y * .012 + t * .5);
-      if (pat + dith(x, y) * .3 < 1 - v * 1.7) continue;
-      const col = c.g(frac(pat * .4 + t * .08));
-      p.set(x, y, col); p.set(W - 1 - x, y, col);
-      if (!c.small) { p.set(x, H - 1 - y, col); p.set(W - 1 - x, H - 1 - y, col); } } }
-}
-class Dna extends Vis {
-  constructor() { super(); this.bc = 0; this.tsp = .06; this.spd = .06; }
-  draw(p, a, c) { const W = p.w, H = p.h; p.clear(c.bg);
-    if (this.beatEdge(a)) { this.bc++; if (this.bc % 8 === 0) this.tsp = [-.06, .015, .05, .09, .15, .22][Math.min(5, Math.trunc(rnd() * 6))]; }
-    const tgt = (this.tsp * (.45 + 1.3 * band(a, .4)) + a.kick * .035 * Math.sign(this.tsp)) * Math.min(1, VIZ_IDLE + c.act * 1.2);
-    this.spd += (tgt - this.spd) * .06; this.t += this.spd; const t = this.t;
-    const cy = (H - 1) / 2, amp = (c.small ? 6 : H * .3) * (.65 + .35 * band(a, .4));
-    for (const back of [1, 0]) for (let x = 0; x < W; x++) {
-      const ph = x * (c.small ? .09 : .11) + t, y1 = cy + Math.sin(ph) * amp, y2 = cy + Math.sin(ph + PI) * amp, z = Math.cos(ph);
-      if (back === 1 && x % 7 === 0) { const v = band(a, x / W), lo = Math.min(y1, y2), hi = Math.max(y1, y2);
-        for (let y = Math.round(lo); y <= hi; y++) { const lit = Math.abs(y - cy) < v * (hi - lo) / 2 + .5; p.set(x, y, lit ? c.pk : Col.mix(c.vc, c.v2, .5), lit ? 1 : .25); } }
-      const frontStrand1 = (z > 0) === (back === 0);
-      if (frontStrand1) { p.set(x, y1, c.vc, back === 1 ? .45 : 1); if (!c.small && back === 0) p.set(x, y1 + 1, c.vc, .8); }
-      else { p.set(x, y2, c.v2, back === 1 ? .45 : 1); if (!c.small && back === 0) p.set(x, y2 + 1, c.v2, .8); }
-    } }
-}
-class Rain extends Vis {
-  constructor() { super(); this.drops = []; }
-  draw(p, a, c) { p.clear(c.bg); const cols = Math.trunc(p.w / 2), len = c.small ? 5 : 16, bass = band(a, .03);
-    for (let i = 0; i < cols; i++) if (rnd() < band(a, i / cols) * .08 + .004 * c.act) this.drops.push({x: i * 2, y: -1, sp: .5 + rnd() * 1.2});
-    this.drops = this.drops.filter(d => { d.y += d.sp * (1 + bass * 1.5); return !(d.y - len >= p.h); });
-    this.drops.forEach(d => { for (let k = 0; k < len; k++) { const y = Math.round(d.y) - k; if (y < 0 || y >= p.h) continue;
-      p.set(d.x, y, k === 0 ? c.lv2 : c.g(k / len), k === 0 ? 1 : 1 - k / len); } }); }
-}
-class Poly extends Vis {
-  constructor() { super(); this.an = 0; this.inner = .55; this.pv = [0, 0, 0]; this.sparks = [];
-    this.V = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
-    this.E = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
-    this.O = [[.95, 0, 0], [-.95, 0, 0], [0, .95, 0], [0, -.95, 0], [0, 0, .95], [0, 0, -.95]];
-    this.OE = [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5]];
-    this.T = [[.5, .5, .5], [.5, -.5, -.5], [-.5, .5, -.5], [-.5, -.5, .5]];
-    this.TE = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]; }
-  pr(v, cx, cy, s, ang) { const X = v[0] * Math.cos(ang) - v[2] * Math.sin(ang); let Z = v[0] * Math.sin(ang) + v[2] * Math.cos(ang);
-    const Y = v[1] * Math.cos(ang * .7) - Z * Math.sin(ang * .7); Z = v[1] * Math.sin(ang * .7) + Z * Math.cos(ang * .7);
-    const k = 3.5 / (Z + 3.5); return [cx + X * s * k, cy + Y * s * k]; }
-  shape(p, vs, es, cx, cy, s, ang, col, al = 1) { es.forEach(([i, j]) => { const [x0, y0] = this.pr(vs[i], cx, cy, s, ang), [x1, y1] = this.pr(vs[j], cx, cy, s, ang); p.line(x0, y0, x1, y1, col, al); }); }
-  // all three anchored in the cube (same rotation), size and glow each from its own band
-  one(p, cx, cy, s, ang, c, vb, vm, vh, inr, full) {
-    const lit = (col, v) => Col.mix(col, Col.WHITE, Math.max(0, v - .55) * .9);
-    this.shape(p, this.V, this.E, cx, cy, s, ang, full ? lit(c.vc, vb) : c.vc);
-    this.shape(p, this.O, this.OE, cx, cy, full ? 24 * inr * (1 + vm * .45) : s, ang, full ? lit(c.v2, vm) : c.v2);
-    if (full) this.shape(p, this.T, this.TE, cx, cy, 24 * inr * (1 + vh * .6), ang, lit(c.lvc, vh), .5 + .5 * Math.min(1, vh * 1.5)); }
-  draw(p, a, c) { const bass = band(a, .03), mid = band(a, .4), hi = band(a, .85);
-    this.an += c.mv(.03) + mid * .06 * c.act; const an = this.an;
-    if (c.small) { p.clear(c.bg);
-      for (let i = 0; i < 6; i++) { const v = band(a, i / 5);
-        this.one(p, p.w * (i + .5) / 6, p.h / 2 + Math.sin(this.t + i * 1.3) * v * 2.5, 4.2 * (1 + v * .5), an * (1 + i * .15) + i * .6, c, v, v, 0, 1, false); }
-      this.t += c.mv(.15); return; }
-    // each body pulses on its own band: cube = bass, octahedron = mids, tetrahedron = highs
-    [bass, mid, hi].forEach((v, k) => { this.pv[k] += (v - this.pv[k]) * (v > this.pv[k] ? .6 : .25); });
-    this.inner += ((.55 + .45 * c.act) - this.inner) * .05;   // the inner ones shrink in silence
-    if (!this.inited) { p.clear(c.bg); this.inited = true; }
-    p.fade(.12 + c.act * .5, c.bg);
-    const cx = p.w / 2, cy = p.h / 2, s = 24 * (1 + this.pv[0] * .35);
-    this.one(p, cx, cy, s, an, c, this.pv[0], this.pv[1], this.pv[2], this.inner, true);
-    if (this.beatEdge(a)) this.V.forEach(v => { if (rnd() < .35 + a.kick * .65) { const [x, y] = this.pr(v, cx, cy, s, an);
-      const dx = x - cx, dy = y - cy, l = Math.max(1, Math.hypot(dx, dy)), sp = 1.2 + bass * 2;
-      this.sparks.push({x, y, vx: dx / l * sp, vy: dy / l * sp, l: 1}); } });
-    this.sparks = this.sparks.filter(s => { s.x += s.vx; s.y += s.vy; s.l -= .045; return s.l > 0; });
-    this.sparks.forEach(s => { p.set(s.x, s.y, c.lv2, s.l); p.set(s.x - s.vx, s.y - s.vy, c.v2, s.l * .5); }); }
-}
-class Jelly extends Vis {
-  constructor() { super(); this.full = null; this.side = null; }
-  draw(p, a, c) { const W = p.w, H = p.h; p.clear(c.bg); this.t += c.mv(.05); const t = this.t;
-    const pulse = a.kick, hi = band(a, .85);
-    if (c.small) {
-      const qs = this.side || (this.side = [{x: 20, dir: 1}, {x: W - 25, dir: -1}, {x: W * .55, dir: 1}, {x: W * .3, dir: -1}]);
-      qs.forEach((q, i) => {
-        q.x += q.dir * (c.mv(.45 + i * .08) + pulse * 1.3); if (q.x > W + 30) q.x = -30; if (q.x < -30) q.x = W + 30;
-        const y = H / 2 + Math.sin(t * .8 + i * 2) * 1.5, ry = 6 * (1 + pulse * .12), rx = 4.5 * (1 - pulse * .3), d = q.dir;
-        for (let k = 0; k < 4; k++) { let x0 = q.x, y0 = y + (k - 1.5) * 2.4;
-          for (let j = 1; j <= 20; j++) { const x1 = q.x - d * j * 1.15;
-            const y1 = y + (k - 1.5) * (2.4 + pulse * j * .12) + Math.sin(t * 3 + j * .5 + k + i) * (.5 + band(a, k / 3) * 1.4) * j / 20;
-            p.line(x0, y0, x1, y1, c.g(.4 + .6 * j / 20), 1 - j / 20 * .6); x0 = x1; y0 = y1; }
-          p.set(x0, y0, c.lv2, .35 + hi * 1.2); }
-        for (let an = -PI / 2; an <= PI / 2; an += .05) for (let r = 0; r <= 1; r += .25)
-          p.set(q.x + d * Math.cos(an) * rx * r, y + Math.sin(an) * ry * r, r > .8 ? c.vc : c.g(r * .5), r > .8 ? 1 : .35 + .35 * pulse);
-        for (let yy = -ry; yy <= ry; yy += 1) p.set(q.x, y + yy, c.lvc, .8);
-      });
-      return;
-    }
-    const NT = 5, NS = 16, seg = 1.6;
-    const qs = this.full || (this.full = Array.from({length: 3}, (_, i) => ({x: (i + .5) * W / 3, y: H * (.3 + i * .25), s: .8 + i * .25, tn: null})));
-    qs.forEach((q, i) => {
-      q.y -= c.mv(.25) + pulse * .9; if (q.y < -24) { q.y = H + 26; q.x = 15 + rnd() * (W - 30); q.tn = null; }
-      const rx = 11 * q.s * (1 - pulse * .22), ry = 8 * q.s * (1 + pulse * .18);
-      const tn = q.tn || (q.tn = Array.from({length: NT}, () => Array.from({length: NS}, () => ({x: q.x, y: q.y}))));
-      tn.forEach((tt, k) => {
-        const amp = 1.4 * (.4 + band(a, k / (NT - 1)) * 1.8), spread = (k - (NT - 1) / 2) * pulse * .55;
-        tt[0].x = q.x - rx * .75 + k * rx * .375; tt[0].y = q.y + 1;
-        for (let j = 1; j < NS; j++) { const pr = tt[j - 1], f = j / NS;
-          const tx = pr.x + Math.sin(t * 2.2 + j * .45 + k * 1.3 + i) * amp * f + spread * f * 2, ty = pr.y + seg * q.s * (1 - pulse * .35);
-          tt[j].x += (tx - tt[j].x) * .35; tt[j].y += (ty - tt[j].y) * .35; }
-        for (let j = 1; j < NS; j++) p.line(tt[j - 1].x, tt[j - 1].y, tt[j].x, tt[j].y, c.g(.4 + .6 * j / NS), 1 - j / NS * .65);
-        p.set(tt[NS - 1].x, tt[NS - 1].y, c.lv2, .35 + hi * 1.2);
-      });
-      for (let an = PI; an <= TAU; an += .03) for (let r = 0; r <= 1; r += .12)
-        p.set(q.x + Math.cos(an) * rx * r, q.y + Math.sin(an) * ry * r, r > .85 ? c.vc : c.g(r * .5), r > .85 ? 1 : .3 + .35 * pulse);
-      for (let x = -rx; x <= rx; x += 1) p.set(q.x + x, q.y, c.lvc, .8);
-    }); }
-}
 const VIZ_CTOR = [() => new Bars(false), () => new Bars(true), () => new DotMatrix(), () => new Scope(), () => new Waterfall(), () => new VuNeedles(),
-  () => new LedMeter(), () => new Flames(), () => new Warp(), () => new Skyline(), () => new Lissajous(), () => new Dolphins(), () => new Plasma(),
-  () => new Tunnel(), () => new Galaxy(), () => new Lava(), () => new Orbit(), () => new Cells(), () => new Kaleido(), () => new Dna(), () => new Rain(),
-  () => new Poly(), () => new Jelly(), () => new NightDrive()];
+  () => new LedMeter(), () => new Flames(), () => new Warp(), () => new Lissajous(), () => new Plasma(), () => new Tunnel()];
 Viz.create = i => VIZ_CTOR[Math.min(VIZ_CTOR.length - 1, Math.max(0, i))]();
 
 /* ================================================================

@@ -32,7 +32,8 @@ object Palette {
     fun idx(deName: String) = COLORS.indexOfFirst { it.de == deName }
     /** Farbschemata: Name de, Name en, Hauptfarbe, Zweitfarbe */
     val SCHEMES = listOf(
-        listOf("Eigenes", "Custom"), listOf("Lavendel / Rot", "Lavender / Red", "Lavendel knallig", "Knallrot"),
+        // Classic: nur feste Farbschemata (freie Haupt-/Zweitfarbe, Regenbogen und Beat-Tausch gibt es in der Vollversion)
+        listOf("Lavendel / Rot", "Lavender / Red", "Lavendel knallig", "Knallrot"),
         listOf("Rot / Lavendel", "Red / Lavender", "Knallrot", "Lavendel knallig"), listOf("Violett / Cyan", "Violet / Cyan", "Violett", "Cyan"),
         listOf("Cyan / Pink", "Cyan / Pink", "Cyan", "Pink"), listOf("Eisblau / Saphir", "Ice / Sapphire", "Eisblau", "Saphir"),
         listOf("Bernstein / Orange", "Amber / Orange", "Bernstein", "Orange"), listOf("Mint / Lavendel", "Mint / Lavender", "Mint", "Lavendel"),
@@ -87,9 +88,6 @@ object Menu {
                 Item("vizshow", "Vollbild zeigen", "Show full screen", T.ACT, "Taste SELECT", "button SELECT", action = "viz"))),
             Cat("Farben", "Colors", "◐", listOf(
                 Item("scheme", "Farbschema", "Color scheme", T.ROLL, "Haupt / Zweit", "main / second", dyn = { Palette.SCHEMES.map { if (Lang.en) it[1] else it[0] } }),
-                Item("color", "Hauptfarbe", "Main color", T.ROLL, dyn = { Palette.COLORS.map { it.name } }, colored = true),
-                Item("col2", "Zweitfarbe", "Second color", T.ROLL, dyn = { Palette.COLORS.dropLast(1).map { it.name } + L("Einfarbig", "Single color") }, colored = true),
-                Item("col2m", "Zweifarbig-Stil", "Two-tone style", T.ROLL, valDe = listOf("Verlauf", "Im Beat tauschen"), valEn = listOf("Gradient", "Swap on beat")),
                 Item("peak", "Spitzenfarbe", "Peak color", T.ROLL, valDe = listOf("Zweitfarbe", "Zweitfarbe hell", "Hauptfarbe hell"), valEn = listOf("Second", "Second light", "Main light")))),
             Cat("Anzeige", "Display", "▣", listOf(
                 Item("bright", "Helligkeit", "Brightness", T.ROLL, valDe = listOf("100 %", "75 %", "50 %", "25 %")),
@@ -124,13 +122,13 @@ object Menu {
 class Opts(ctx: Context) {
     private val sp = ctx.getSharedPreferences("opts", Context.MODE_PRIVATE)
     val defaults: Map<String, Int> = mapOf("src" to 0, "sub" to 1, "sort" to 0, "hidden" to 0, "shuf" to 0, "rep" to 0, "end" to 0, "gap" to 1, "xf" to 0,
-        "resume" to 0, "unplug" to 1, "sleep" to 0, "scheme" to 1, "color" to Palette.idx("Lavendel knallig"),
+        "resume" to 0, "unplug" to 1, "sleep" to 0, "scheme" to 0, "color" to Palette.idx("Lavendel knallig"),
         "col2" to Palette.idx("Knallrot"), "col2m" to 0, "peak" to 1, "bright" to 0, "glow" to 1, "scanl" to 1, "fmt" to 1,
         "mtext" to 0, "off" to 0, "mstyle" to 0, "mspeed" to 1, "drum" to 0, "trans" to 0, "flick" to 0, "boot" to 0,
-        "viz" to Viz.NAMES.indexOf("Delfine").coerceAtLeast(0), "vizsm" to 1, "vizvol" to 1, "vizinfo" to 1, "vosd" to 1, "swapab" to 0,
+        "viz" to Viz.NAMES.indexOf("Plasma").coerceAtLeast(0), "vizsm" to 1, "vizvol" to 1, "vizinfo" to 1, "vosd" to 1, "swapab" to 0,
         "touch" to 1, "lang" to 0)
     private val v = HashMap<String, Int>()
-    init { defaults.forEach { (k, d) -> v[k] = sp.getInt(k, d) } }
+    init { defaults.forEach { (k, d) -> v[k] = sp.getInt(k, d) }; applyScheme() }
     operator fun get(k: String) = v[k] ?: 0
     operator fun set(k: String, value: Int) { v[k] = value; sp.edit().putInt(k, value).apply() }
     fun added(): Set<String> = sp.getStringSet("added", emptySet())!!.toSet()
@@ -142,9 +140,11 @@ class Opts(ctx: Context) {
 
     /** Nach Änderung: Farbschema <-> Einzelfarben abgleichen */
     fun hook(k: String) {
-        if (k == "scheme" && this["scheme"] > 0) {
-            val s = Palette.SCHEMES[this["scheme"]]; this["color"] = Palette.idx(s[2]); this["col2"] = Palette.idx(s[3])
-        }
-        if (k == "color" || k == "col2") this["scheme"] = 0
+        if (k == "scheme") applyScheme()
+    }
+    /** Classic: Farben kommen immer aus dem gewählten festen Schema. */
+    fun applyScheme() {
+        val i = this["scheme"].coerceIn(0, Palette.SCHEMES.size - 1); if (i != this["scheme"]) this["scheme"] = i
+        val s = Palette.SCHEMES[i]; this["color"] = Palette.idx(s[2]); this["col2"] = Palette.idx(s[3]); if (this["col2m"] != 0) this["col2m"] = 0
     }
 }
