@@ -11,7 +11,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 9
-        versionName = "0.9-classic"
+        versionName = "0.8.1"
     }
     // Signatur: Zugangsdaten aus keystore.properties (nicht im Repo). Fehlt sie, wird mit dem Debug-Schlüssel signiert.
     val ksFile = rootProject.file("keystore.properties")

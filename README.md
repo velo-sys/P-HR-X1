@@ -1,4 +1,4 @@
-# P-HR-X1 Classic
+# P-HR-X1
 
 <div align="center">
 
@@ -14,8 +14,8 @@ from HTML design proposals to the signed APK.
 
 ---
 
-**Classic** is the free, open-source edition: 12 visualizers and fixed color schemes. The full version **P-HR-X1**
-(24 visualizers, free colors, on-screen buttons for phones) is coming to Google Play – waitlist: https://osolut.de/apps/p-hr-x1
+This is the older version of P-HR-X1, free and open source. The new version is coming to Google Play –
+waiting list: https://osolut.de/apps/p-hr-x1
 
 A music player in 2000s hi-fi style for Android gamepad handhelds – **fully offline**, no account, no
 server, no `INTERNET` permission in the manifest. Every folder with music becomes a playlist, and the
@@ -38,7 +38,7 @@ whole app is controlled with the D-pad and face buttons.
 | Full-screen visualizer (SELECT) | Boot animation |
 |---|---|
 | ![Night Drive](docs/screenshots/night-drive.png) | ![Boot](docs/screenshots/boot.png) |
-| Night Drive (full version) | VFD test on start (also: Pixel rain, Hyperspace) |
+| Night Drive (new version on Google Play) | VFD test on start (also: Pixel rain, Hyperspace) |
 
 All screenshots: color scheme Lavender / Red, brightness 100 %.
 
@@ -54,8 +54,7 @@ All screenshots: color scheme Lavender / Red, brightness 100 %.
 
 They read the PCM stream straight from the player (no microphone permission), react to the beat and get
 more intense with the volume, at full power from 50 %. Every pixel sits on the dot raster of the VFD display.
-When the music stops they settle into a calm idle motion. Dolphins, Jellyfish, Night Drive, Orbit, Polyhedron and
-seven more are part of the full version.
+When the music stops they settle into a calm idle motion.
 
 **On top of that:**
 
@@ -63,8 +62,7 @@ seven more are part of the full version.
 - **Bash-style folder list** (B): `ls` with track count and folder name, `cd "…"` to play
 - **VFD display** with format, bit depth, sample rate or bitrate and pixel status icons for play, pause,
   seek, shuffle, repeat and sleep
-- **Fixed two-color schemes** such as Lavender / Red, Cyan / Pink or Amber / Orange (free colors, rainbow mode
-  and swap on the beat are part of the full version)
+- **Two-color schemes** such as Lavender / Red, Cyan / Pink or Amber / Orange
 - **Setup window** with its own display and live previews; on/off options are knobs, everything else rollers
 - **Formats**: MP3, FLAC, WAV, M4A/AAC, OGG and Opus; all audio files are always found
 - English and German, touch control, background playback with notification and headset buttons,
@@ -149,7 +147,7 @@ app/src/main/java/de/y2k/player/
   Analyzer.kt    FFT, 32 bands, waveform, levels, beat detection from the PCM stream
   Library.kt     MediaStore scan, folders as playlists, folder tree for the browser
   DeckView.kt    the whole interface (440×330 logical, scaled) and input handling
-  Viz.kt         the 24 visualizers
+  Viz.kt         the 12 visualizers
   Drum.kt        pixel folder drum
   Pix.kt         pixel buffer, 5×7 font, colors
   Opts.kt        options, menus, colors, English and German texts

@@ -43,8 +43,7 @@ object Viz {
         "Balken" to { Bars(false) }, "Spiegel" to { Bars(true) }, "Punktmatrix" to { DotMatrix() }, "Oszilloskop" to { Scope() },
         "Wasserfall" to { Waterfall() }, "VU-Nadeln" to { VuNeedles() }, "LED-Pegel" to { LedMeter() }, "Pixel-Flammen" to { Flames() },
         "Warp" to { Warp() }, "Lissajous" to { Lissajous() }, "Plasma" to { Plasma() }, "Tunnel" to { Tunnel() },
-        // Classic: 12 Visualizer. Die übrigen 12 (Delfine, Quallen, Nachtfahrt, Synth-Skyline, Galaxie, Orbit, Polyeder,
-        // Lava-Lampe, Zellen, Kaleidoskop, DNA-Helix, Pixel-Regen) gibt es in der Vollversion P-HR-X1 auf Google Play.
+        // Ältere Version (GitHub): 12 Visualizer. Die neue Version auf Google Play hat 24.
     )
     val NAMES = LIST.map { it.first }
     private val EN = mapOf("Balken" to "Bars", "Spiegel" to "Mirror", "Punktmatrix" to "Dot Matrix", "Oszilloskop" to "Oscilloscope",

@@ -218,7 +218,7 @@ const COLORS = [
 ].map(([de, en, c, g]) => ({de, en, c: Col.parse(c), glow: Col.parse(g), get name() { return L(this.de, this.en); }}));
 const RAINBOW = COLORS.length - 1;
 const cidx = de => COLORS.findIndex(c => c.de === de);
-// Classic: nur feste Farbschemata
+// feste Farbschemata
 const SCHEMES = [["Lavendel / Rot", "Lavender / Red", "Lavendel knallig", "Knallrot"],
   ["Rot / Lavendel", "Red / Lavender", "Knallrot", "Lavendel knallig"], ["Violett / Cyan", "Violet / Cyan", "Violett", "Cyan"],
   ["Cyan / Pink", "Cyan / Pink", "Cyan", "Pink"], ["Eisblau / Saphir", "Ice / Sapphire", "Eisblau", "Saphir"],
@@ -235,7 +235,7 @@ function Item(k, de, en, t, x = {}) {
 function Cat(de, en, icon, items) { return {icon, items, get name() { return L(de, en); }}; }
 
 /* ---------- Viz names ---------- */
-// Classic: 12 Visualizer – die übrigen 12 gibt es in der Vollversion P-HR-X1 auf Google Play
+// Ältere Version (GitHub): 12 Visualizer – die neue Version auf Google Play hat 24
 const VIZ_NAMES = ["Balken", "Spiegel", "Punktmatrix", "Oszilloskop", "Wasserfall", "VU-Nadeln", "LED-Pegel", "Pixel-Flammen", "Warp",
   "Lissajous", "Plasma", "Tunnel"];
 const VIZ_EN = {"Balken": "Bars", "Spiegel": "Mirror", "Punktmatrix": "Dot Matrix", "Oszilloskop": "Oscilloscope", "Wasserfall": "Waterfall", "VU-Nadeln": "VU Needles",
@@ -314,7 +314,7 @@ const Opts = (() => {
       if (key === "scheme") { t.scheme = Math.min(SCHEMES.length - 1, Math.max(0, t.scheme)); const s = SCHEMES[t.scheme]; t.color = cidx(s[2]); t.col2 = cidx(s[3]); t.col2m = 0; }
       save(); };
     return t[k] ?? 0; }});
-  p.hook("scheme");   // Classic: Farben immer aus dem festen Schema (auch bei alten Einstellungen)
+  p.hook("scheme");   // Farben immer aus dem festen Schema (auch bei alten Einstellungen)
   return p;
 })();
 o = Opts;

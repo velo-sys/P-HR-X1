@@ -32,7 +32,7 @@ object Palette {
     fun idx(deName: String) = COLORS.indexOfFirst { it.de == deName }
     /** Farbschemata: Name de, Name en, Hauptfarbe, Zweitfarbe */
     val SCHEMES = listOf(
-        // Classic: nur feste Farbschemata (freie Haupt-/Zweitfarbe, Regenbogen und Beat-Tausch gibt es in der Vollversion)
+        // Ältere Version (GitHub): feste Farbschemata
         listOf("Lavendel / Rot", "Lavender / Red", "Lavendel knallig", "Knallrot"),
         listOf("Rot / Lavendel", "Red / Lavender", "Knallrot", "Lavendel knallig"), listOf("Violett / Cyan", "Violet / Cyan", "Violett", "Cyan"),
         listOf("Cyan / Pink", "Cyan / Pink", "Cyan", "Pink"), listOf("Eisblau / Saphir", "Ice / Sapphire", "Eisblau", "Saphir"),
@@ -142,7 +142,7 @@ class Opts(ctx: Context) {
     fun hook(k: String) {
         if (k == "scheme") applyScheme()
     }
-    /** Classic: Farben kommen immer aus dem gewählten festen Schema. */
+    /** Farben kommen immer aus dem gewählten festen Schema. */
     fun applyScheme() {
         val i = this["scheme"].coerceIn(0, Palette.SCHEMES.size - 1); if (i != this["scheme"]) this["scheme"] = i
         val s = Palette.SCHEMES[i]; this["color"] = Palette.idx(s[2]); this["col2"] = Palette.idx(s[3]); if (this["col2m"] != 0) this["col2m"] = 0
