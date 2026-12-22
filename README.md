@@ -23,6 +23,8 @@ whole app is controlled with the D-pad and face buttons.
 
 [Download the APK](https://github.com/velo-sys/P-HR-X1/releases/latest) · [Interactive preview](docs/index.html)
 
+Product page: [English](https://osolut.com/apps/p-hr-x1) · [Deutsch](https://osolut.de/apps/p-hr-x1)
+
 ## Screens
 
 | Main screen | Folder list (B) |
