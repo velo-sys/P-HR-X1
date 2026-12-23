@@ -1,4 +1,20 @@
-# P-HR-X1
+# P-HR-X1 – offline music player for Android handhelds, controlled with D-pad and buttons
+
+**P-HR-X1 is a free, open source music player for Android gaming handhelds.** You control everything with the
+D-pad, face buttons and shoulder buttons, no touch needed. It plays the music files on your device, turns every
+folder into a playlist, and works without an account and without internet access.
+
+[**Download the APK**](https://github.com/velo-sys/P-HR-X1/releases/latest) · Android 8.0 or newer · MIT ·
+Product page: [English](https://osolut.com/apps/p-hr-x1) · [Deutsch](https://osolut.de/apps/p-hr-x1)
+
+- **Made for gamepad controls:** D-pad, A/B/X/Y, L/R, START and SELECT, with a swap option for A and B
+- **Made for 4:3 handheld screens** (960×720); other screens keep the picture ratio
+- **Formats:** MP3, FLAC, WAV, M4A/AAC, OGG and Opus
+- **12 pixel visualizers** that follow the real audio signal
+- **Offline:** no `INTERNET` permission in the manifest, no server, no account
+
+*Deutsch: Kostenloser Offline-Musikplayer für Android-Handhelds, komplett mit Steuerkreuz und Tasten bedienbar.
+Jeder Ordner mit Musik wird zur Playlist. Ohne Konto, ohne Internet-Berechtigung.*
 
 <div align="center">
 
@@ -21,9 +37,7 @@ A music player in 2000s hi-fi style for Android gamepad handhelds – **fully of
 server, no `INTERNET` permission in the manifest. Every folder with music becomes a playlist, and the
 whole app is controlled with the D-pad and face buttons.
 
-[Download the APK](https://github.com/velo-sys/P-HR-X1/releases/latest) · [Interactive preview](docs/index.html)
-
-Product page: [English](https://osolut.com/apps/p-hr-x1) · [Deutsch](https://osolut.de/apps/p-hr-x1)
+[Interactive preview](docs/index.html)
 
 ## Screens
 
@@ -156,6 +170,15 @@ app/src/main/java/de/y2k/player/
   SysInfo.kt     device info for the about screen
 docs/            interactive preview page and screenshots
 ```
+
+## Questions
+
+**Can I use it without a touchscreen?** Yes. The whole app, including the settings, works with the D-pad and buttons.
+
+**Which music does it play?** The audio files stored on the device. It does not stream.
+
+**Is there a newer version?** This is the older, free version. The new one is coming to Google Play; the waiting list
+is on the [product page](https://osolut.com/apps/p-hr-x1).
 
 ## Contributing
 
