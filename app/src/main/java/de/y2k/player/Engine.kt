@@ -144,8 +144,9 @@ object Engine {
 
     /* ---------- Schlaf-Timer ---------- */
     private var sleepEnd = 0L
-    private val sleepR = Runnable { exo?.pause(); opts["sleep"] = 0; sleepEnd = 0; changed() }
     private var sleepSet = -1
+    private val sleepR = Runnable { exo?.pause(); opts["sleep"] = 0; sleepSet = 0; sleepEnd = 0; changed() }   // sleepSet: sonst gilt dieselbe Dauer beim nächsten Mal als schon gestellt
+
     private fun setSleep(i: Int) {
         if (i == sleepSet) return
         sleepSet = i; main.removeCallbacks(sleepR); sleepEnd = 0

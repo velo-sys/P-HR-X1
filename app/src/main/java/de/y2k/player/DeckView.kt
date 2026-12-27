@@ -322,7 +322,7 @@ class DeckView(ctx: Context) : View(ctx), Choreographer.FrameCallback {
         val fo = Engine.folders.getOrNull(Engine.cur)
         var s = if (t.artist.isBlank()) t.title else "${t.artist} — ${t.title}"
         if (o["mtext"] == 1 && t.album.isNotBlank()) s += "  ◆  ALBUM: ${t.album}"
-        if (o["mtext"] == 2 && fo != null) s += "  ◆  " + L("ORDNER", "FOLDER") + " %02d ${fo.name}".format(Engine.cur + 1)
+        if (o["mtext"] == 2 && fo != null) s += "  ◆  " + L("ORDNER", "FOLDER") + " %02d ".format(Engine.cur + 1) + fo.name   // Name nicht durch format(): ein „%“ im Ordnernamen stürzte ab
         return s.uppercase()
     }
 
